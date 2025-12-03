@@ -1,0 +1,5 @@
+Task,Deskripsi,Status,Fee yang Diajukan,Fee yang Ditawarkan,Fee Kesepakatan,Tanggal,Deadline,Assignee
+Setup Database,Setup database untuk aplikasi,On Progress,5000000,4500000,4500000,2024-01-15,2024-01-30,Budi
+Design UI/UX,Membuat design interface,Selesai,8000000,7500000,7500000,2024-01-10,2024-01-25,Siti
+Development API,Membuat REST API,Pending,10000000,9000000,,2024-02-01,2024-02-28,Ahmad
+

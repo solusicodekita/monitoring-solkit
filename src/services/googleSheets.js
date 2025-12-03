@@ -10,14 +10,19 @@ const BASE_URL = `https://sheets.googleapis.com/v4/spreadsheets/${SPREADSHEET_ID
 // Helper function untuk fetch data dari Google Sheets
 async function fetchSheetData(range) {
   if (!API_KEY || !SPREADSHEET_ID) {
-    throw new Error('Google Sheets API Key atau Spreadsheet ID belum dikonfigurasi. Silakan cek file .env')
+    const missing = []
+    if (!API_KEY) missing.push('VITE_GOOGLE_SHEETS_API_KEY')
+    if (!SPREADSHEET_ID) missing.push('VITE_GOOGLE_SHEETS_SPREADSHEET_ID')
+    throw new Error(`Environment variables belum dikonfigurasi: ${missing.join(', ')}. Silakan cek file .env atau environment variables di Vercel.`)
   }
 
   const url = `${BASE_URL}/values/${range}?key=${API_KEY}`
   const response = await fetch(url)
   
   if (!response.ok) {
-    throw new Error(`Gagal mengambil data: ${response.statusText}`)
+    const errorData = await response.json().catch(() => ({}))
+    const errorMessage = errorData.error?.message || response.statusText
+    throw new Error(`Gagal mengambil data (${response.status}): ${errorMessage}`)
   }
   
   const data = await response.json()
@@ -27,16 +32,47 @@ async function fetchSheetData(range) {
 // Mendapatkan daftar semua proyek (sheet names)
 export async function getProjects() {
   try {
+    // Cek environment variables
+    if (!API_KEY || !SPREADSHEET_ID) {
+      const missing = []
+      if (!API_KEY) missing.push('VITE_GOOGLE_SHEETS_API_KEY')
+      if (!SPREADSHEET_ID) missing.push('VITE_GOOGLE_SHEETS_SPREADSHEET_ID')
+      throw new Error(`Environment variables belum dikonfigurasi: ${missing.join(', ')}`)
+    }
+
     // Untuk mendapatkan daftar sheet, kita perlu menggunakan metadata API
-    // Atau kita bisa menggunakan sheet pertama sebagai daftar proyek
     const url = `${BASE_URL}?key=${API_KEY}&fields=sheets.properties`
+    console.log('Fetching projects from:', url.replace(API_KEY, 'API_KEY_HIDDEN'))
+    
     const response = await fetch(url)
     
     if (!response.ok) {
-      throw new Error(`Gagal mengambil daftar sheet: ${response.statusText}`)
+      const errorData = await response.json().catch(() => ({}))
+      const errorMessage = errorData.error?.message || response.statusText
+      const statusCode = response.status
+      
+      console.error('API Error:', {
+        status: statusCode,
+        message: errorMessage,
+        error: errorData.error
+      })
+      
+      // Berikan pesan error yang lebih informatif
+      if (statusCode === 403) {
+        throw new Error('Akses ditolak. Pastikan API Key valid dan Google Sheets API sudah di-enable. Juga pastikan spreadsheet di-share dengan akses "Anyone with the link can view".')
+      } else if (statusCode === 404) {
+        throw new Error('Spreadsheet tidak ditemukan. Pastikan Spreadsheet ID benar dan spreadsheet sudah di-share.')
+      } else {
+        throw new Error(`Gagal mengambil daftar sheet (${statusCode}): ${errorMessage}`)
+      }
     }
     
     const data = await response.json()
+    
+    if (!data.sheets || data.sheets.length === 0) {
+      console.warn('Tidak ada sheet ditemukan di spreadsheet')
+      return []
+    }
     
     // Filter sheet yang bukan template atau metadata
     const projects = data.sheets
@@ -50,11 +86,12 @@ export async function getProjects() {
         !sheet.sheetName.toLowerCase().includes('metadata')
       )
     
+    console.log(`Ditemukan ${projects.length} proyek dari ${data.sheets.length} sheet`)
     return projects
   } catch (error) {
     console.error('Error getting projects:', error)
-    // Fallback: return empty array atau mock data untuk development
-    return []
+    // Jangan return empty array, throw error agar bisa ditampilkan ke user
+    throw error
   }
 }
 

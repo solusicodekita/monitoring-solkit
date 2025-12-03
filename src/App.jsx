@@ -27,8 +27,12 @@ function App() {
       setError(null)
       const projectList = await getProjects()
       setProjects(projectList)
+      if (projectList.length === 0) {
+        setError('Tidak ada proyek ditemukan. Pastikan spreadsheet memiliki sheet proyek (bukan "Template" atau "Metadata").')
+      }
     } catch (err) {
-      setError('Gagal memuat daftar proyek. Pastikan Google Sheets API sudah dikonfigurasi dengan benar.')
+      const errorMessage = err.message || 'Gagal memuat daftar proyek. Pastikan Google Sheets API sudah dikonfigurasi dengan benar.'
+      setError(errorMessage)
       console.error('Error loading projects:', err)
     } finally {
       setLoading(false)
