@@ -1,0 +1,121 @@
+.task-table-container {
+  overflow-x: auto;
+}
+
+.table-wrapper {
+  overflow-x: auto;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.task-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+  min-width: 1000px;
+}
+
+.task-table thead {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+}
+
+.task-table th {
+  padding: 15px 12px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 0.95rem;
+  white-space: nowrap;
+}
+
+.task-table tbody tr {
+  border-bottom: 1px solid #e0e0e0;
+  transition: background-color 0.2s ease;
+}
+
+.task-table tbody tr:hover {
+  background-color: #f8f9fa;
+}
+
+.task-table td {
+  padding: 12px;
+  font-size: 0.9rem;
+  color: #333;
+}
+
+.task-name {
+  font-weight: 500;
+  color: #667eea;
+  max-width: 200px;
+  word-break: break-word;
+}
+
+.task-description {
+  max-width: 300px;
+  word-break: break-word;
+  color: #666;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.status-completed {
+  background: #d4edda;
+  color: #155724;
+}
+
+.status-progress {
+  background: #fff3cd;
+  color: #856404;
+}
+
+.status-pending {
+  background: #f8d7da;
+  color: #721c24;
+}
+
+.status-cancelled {
+  background: #e2e3e5;
+  color: #383d41;
+}
+
+.status-default {
+  background: #e7f3ff;
+  color: #004085;
+}
+
+.fee-cell {
+  font-weight: 500;
+  color: #28a745;
+  white-space: nowrap;
+}
+
+.fee-agreed {
+  color: #007bff;
+  font-weight: 600;
+}
+
+.empty-tasks {
+  text-align: center;
+  padding: 60px 20px;
+  color: #666;
+  font-size: 1.1rem;
+}
+
+@media (max-width: 768px) {
+  .task-table {
+    font-size: 0.85rem;
+  }
+  
+  .task-table th,
+  .task-table td {
+    padding: 8px 6px;
+  }
+}
+
